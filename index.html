@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Chinese New Year - Elegant Ang Pao</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Kanit:wght@200;300;400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --gold-primary: #d4af37;
+            --gold-light: #fcf6ba;
+            --burgundy: #4a0404;
+            --deep-red: #800000;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: radial-gradient(circle at center, #630a0a 0%, #2a0202 100%);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .serif-font {
+            font-family: 'Noto Serif Thai', 'Playfair Display', serif;
+        }
+
+        /* Luxury Background Pattern */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("https://www.transparenttextures.com/patterns/padded-little.png");
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Luxury Ang Pao Card */
+        .angpao-container {
+            perspective: 1200px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .angpao-card {
+            position: relative;
+            width: 260px;
+            height: 380px;
+            background: linear-gradient(135deg, #a50b0b 0%, #630a0a 100%);
+            border-radius: 8px;
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.7), 0 18px 36px -18px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+        }
+
+        .angpao-card::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .angpao-card:hover {
+            transform: translateY(-10px) rotateY(5deg);
+            border-color: var(--gold-primary);
+        }
+
+        .angpao-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 140px;
+            background: #800000;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            border-bottom: 1px solid var(--gold-primary);
+            z-index: 5;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: top;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .angpao-open .angpao-flap {
+            transform: rotateX(160deg);
+        }
+
+        .gold-seal-luxury {
+            position: absolute;
+            top: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            z-index: 6;
+            font-family: 'Playfair Display', serif;
+            color: var(--burgundy);
+            font-size: 28px;
+            font-weight: bold;
+            border: 2px solid var(--burgundy);
+        }
+
+        /* Gold Gradient Text */
+        .gold-text {
+            background: linear-gradient(to bottom, #fcf6ba 0%, #d4af37 50%, #aa771c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        #resultModal, #claimModal {
+            display: none;
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        .btn-luxury {
+            background: linear-gradient(135deg, #d4af37 0%, #aa771c 100%);
+            color: var(--burgundy);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-luxury::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            transition: 0.5s;
+        }
+
+        .btn-luxury:hover::after {
+            left: 100%;
+        }
+
+        input, select {
+            background-color: #fff9f0 !important;
+            border: 1px solid var(--gold-primary) !important;
+            color: var(--burgundy) !important;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--gold-primary);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-6 min-h-screen">
+    <div class="bg-pattern"></div>
+
+    <!-- Header Section -->
+    <header class="text-center mb-12 z-10 relative">
+        <div class="mb-4 inline-block">
+            <div class="h-px w-12 bg-gold-primary inline-block align-middle"></div>
+            <span class="mx-4 text-sm tracking-[0.3em] gold-text uppercase font-light">The Grand Celebration</span>
+            <div class="h-px w-12 bg-gold-primary inline-block align-middle"></div>
+        </div>
+        <h1 class="serif-font text-5xl md:text-7xl font-bold mb-6 gold-text">
+            Florenza Chinese New Year
+        </h1>
+        <p class="text-white/60 text-lg md:text-xl font-light tracking-wide max-w-xl mx-auto">
+            สัมผัสประสบการณ์แห่งความโชคดีในเทศกาลตรุษจีน<br>ผ่านการสุ่มรับรางวัลสุด Exclusive จากเรา
+        </p>
+    </header>
+
+    <!-- Ang Pao Interaction -->
+    <div class="angpao-container floating" id="angpaoOpener">
+        <div class="angpao-card" id="angpaoCard">
+            <div class="angpao-flap"></div>
+            <div class="gold-seal-luxury">福</div>
+            
+            <!-- Minimalist Content Inside -->
+            <div class="absolute inset-0 flex flex-col items-center justify-end pb-16 px-6 text-center">
+                <span class="text-[var(--gold-primary)] text-xs tracking-[0.4em] uppercase mb-2">Exclusive Reward</span>
+                <p class="serif-font text-2xl font-bold text-white/90">เปิดเพื่อรับโชค</p>
+                <div class="mt-4 w-12 h-[1px] bg-[var(--gold-primary)] opacity-50"></div>
+            </div>
+
+            <!-- Corner Ornaments -->
+            <div class="absolute top-4 left-4 border-t border-l border-[var(--gold-primary)] w-8 h-8 opacity-40"></div>
+            <div class="absolute top-4 right-4 border-t border-r border-[var(--gold-primary)] w-8 h-8 opacity-40"></div>
+            <div class="absolute bottom-4 left-4 border-b border-l border-[var(--gold-primary)] w-8 h-8 opacity-40"></div>
+            <div class="absolute bottom-4 right-4 border-b border-r border-[var(--gold-primary)] w-8 h-8 opacity-40"></div>
+        </div>
+    </div>
+
+    <!-- Prize Highlights -->
+    <div class="mt-16 z-10 text-center">
+        <div class="flex flex-wrap justify-center gap-6 opacity-60 hover:opacity-100 transition-opacity mb-8">
+            <div class="serif-font italic text-sm border-r border-white/20 pr-6">Skin Rejuvenation</div>
+            <div class="serif-font italic text-sm border-r border-white/20 pr-6">Premium Gift Vouchers</div>
+            <div class="serif-font italic text-sm">Luxury Treatments</div>
+        </div>
+        
+        <p class="text-[10px] tracking-widest text-white/30 uppercase serif-font">
+            เงื่อนไขเป็นไปตามที่บริษัทกำหนด
+        </p>
+    </div>
+
+    <!-- Luxury Result Modal (Winning Screen) -->
+    <div id="resultModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#fdfcf8] rounded-none p-1 border-2 border-[var(--gold-primary)] max-w-lg w-full relative">
+            <div class="border border-[var(--gold-primary)] p-10 text-center bg-white relative">
+                <div class="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-[var(--gold-primary)]"></div>
+                <div class="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-[var(--gold-primary)]"></div>
+                <div class="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-[var(--gold-primary)]"></div>
+                <div class="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-[var(--gold-primary)]"></div>
+
+                <div class="mb-6">
+                    <p class="serif-font text-[var(--burgundy)] uppercase tracking-[0.3em] text-xs mb-4">Official Certificate</p>
+                    <h3 class="serif-font text-4xl text-[var(--burgundy)] font-bold mb-2">Congratulations</h3>
+                    <div class="h-px w-24 bg-[var(--gold-primary)] mx-auto my-6"></div>
+                    <p class="text-gray-500 font-light mb-2">ท่านได้รับของขวัญสุดพิเศษประจำปี</p>
+                    <h2 id="prizeDisplay" class="serif-font text-3xl md:text-4xl font-bold text-[var(--burgundy)] mt-8 mb-4">รางวัลของคุณ</h2>
+                    
+                    <!-- Expiring Date (Prominent) -->
+                    <div class="bg-[#fff9f0] border border-[var(--gold-primary)] rounded-lg p-4 mb-8">
+                        <p class="serif-font text-xs uppercase tracking-[0.2em] text-gray-400 mb-1 text-center">Validity Period</p>
+                        <p class="serif-font text-xl md:text-2xl font-bold text-[var(--burgundy)] text-center">
+                            ใช้ได้ถึงวันที่ 30 April 2026
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 max-w-xs mx-auto">
+                    <button id="openClaimBtn" class="w-full btn-luxury font-bold py-4 px-8 shadow-xl uppercase tracking-widest text-sm">
+                        Confirm Identity
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Claim Modal (Form Collection) -->
+    <div id="claimModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#fdfcf8] rounded-none p-1 border-2 border-[var(--gold-primary)] max-w-md w-full relative">
+            <div class="border border-[var(--gold-primary)] p-8 bg-white relative">
+                <h3 class="serif-font text-2xl text-[var(--burgundy)] font-bold mb-6 text-center uppercase tracking-wider">ลงทะเบียนรับสิทธิ์</h3>
+                
+                <form id="claimForm" class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-[var(--burgundy)] uppercase tracking-widest mb-1 ml-1">ชื่อ-นามสกุล</label>
+                        <input type="text" id="custName" required class="w-full px-4 py-3 rounded-md text-sm" placeholder="กรอกชื่อของคุณ">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[var(--burgundy)] uppercase tracking-widest mb-1 ml-1">เบอร์โทรศัพท์</label>
+                        <input type="tel" id="custPhone" required class="w-full px-4 py-3 rounded-md text-sm" placeholder="08x-xxx-xxxx">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[var(--burgundy)] uppercase tracking-widest mb-1 ml-1">สาขาที่เข้าใช้บริการ</label>
+                        <select id="custBranch" required class="w-full px-4 py-3 rounded-md text-sm appearance-none cursor-pointer">
+                            <option value="" disabled selected>เลือกสาขา</option>
+                            <option value="เชียงใหม่">เชียงใหม่</option>
+                            <option value="บางใหญ่">บางใหญ่</option>
+                            <option value="ศรีราชา">ศรีราชา</option>
+                            <option value="รามอินทรา">รามอินทรา</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-4">
+                        <button type="submit" id="submitBtn" class="w-full btn-luxury font-bold py-4 rounded-md shadow-lg uppercase tracking-widest text-sm">
+                            Submit Information
+                        </button>
+                    </div>
+                </form>
+
+                <p id="formStatus" class="mt-4 text-center text-xs text-gray-500 hidden italic"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-PWLPOyT_cmxenmZsJikjYykTKiwgS4VPdWAkIbxsGenR416h4qL4Gd9t6pEd3Ic/exec";
+        const EXPIRY_DATE = "30 April 2026"; // Global constant for consistency
+
+        const prizes = [
+            "LASER รักแร้ 2 ครั้ง",
+            "PICO LASER หน้าใส",
+            "MESO FAT แก้ม",
+            "ลดน้ำหนัก 1 เข็ม",
+            "PICO LASER ฝ้ากระ",
+            "TREATMENT ช้อนทอง",
+            "GIFT VOUCHER 1,000.-",
+            "GIFT VOUCHER 1,500.-",
+            "GIFT VOUCHER 2,000.-",
+            "GIFT VOUCHER 3,000.-",
+            "MESO ROYAL",
+            "BOTOX หน้าผาก",
+            "MESO CHANEL",
+            "HIFU เหนียง"
+        ];
+
+        const angpaoOpener = document.getElementById('angpaoOpener');
+        const angpaoCard = document.getElementById('angpaoCard');
+        const resultModal = document.getElementById('resultModal');
+        const claimModal = document.getElementById('claimModal');
+        const prizeDisplay = document.getElementById('prizeDisplay');
+        const claimForm = document.getElementById('claimForm');
+        const openClaimBtn = document.getElementById('openClaimBtn');
+        
+        let isOpening = false;
+        let currentPrize = "";
+
+        window.addEventListener('load', () => {
+            const hasClaimed = localStorage.getItem('florenza_cny_2024_claimed');
+            const savedPrize = localStorage.getItem('florenza_cny_2024_prize');
+            const formSubmitted = localStorage.getItem('florenza_cny_2024_submitted');
+
+            if (hasClaimed && savedPrize) {
+                isOpening = true;
+                currentPrize = savedPrize;
+                prizeDisplay.innerText = savedPrize;
+                angpaoCard.classList.add('angpao-open');
+                angpaoOpener.classList.remove('floating');
+                
+                if (!formSubmitted) {
+                    setTimeout(() => {
+                        resultModal.style.display = 'flex';
+                    }, 500);
+                } else {
+                    prizeDisplay.innerText = "ท่านใช้สิทธิ์สุ่มรางวัลเรียบร้อยแล้ว";
+                    openClaimBtn.style.display = 'none';
+                    resultModal.style.display = 'flex';
+                }
+            }
+        });
+
+        angpaoOpener.addEventListener('click', () => {
+            if (isOpening || localStorage.getItem('florenza_cny_2024_claimed')) return;
+            
+            isOpening = true;
+            angpaoOpener.classList.remove('floating');
+            
+            angpaoCard.style.transition = 'transform 0.1s';
+            let shakeCount = 0;
+            const shakeInterval = setInterval(() => {
+                const x = (Math.random() - 0.5) * 4;
+                const y = (Math.random() - 0.5) * 4;
+                angpaoCard.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+                shakeCount++;
+                if (shakeCount > 10) {
+                    clearInterval(shakeInterval);
+                    openAngpao();
+                }
+            }, 50);
+
+            function openAngpao() {
+                angpaoCard.style.transition = 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
+                angpaoCard.classList.add('angpao-open');
+                
+                fireLuxuryConfetti();
+
+                setTimeout(() => {
+                    const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+                    currentPrize = randomPrize;
+                    prizeDisplay.innerText = randomPrize;
+                    
+                    localStorage.setItem('florenza_cny_2024_claimed', 'true');
+                    localStorage.setItem('florenza_cny_2024_prize', randomPrize);
+                    
+                    resultModal.style.display = 'flex';
+                }, 800);
+            }
+        });
+
+        openClaimBtn.addEventListener('click', () => {
+            resultModal.style.display = 'none';
+            claimModal.style.display = 'flex';
+        });
+
+        claimForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            const statusText = document.getElementById('formStatus');
+            
+            const formData = {
+                timestamp: new Date().toLocaleString('th-TH'),
+                prize: currentPrize,
+                expiry: EXPIRY_DATE, // Added expiry date to spreadsheet data
+                name: document.getElementById('custName').value,
+                phone: document.getElementById('custPhone').value,
+                branch: document.getElementById('custBranch').value
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Sending...";
+            statusText.classList.remove('hidden');
+            statusText.innerText = "กำลังบันทึกข้อมูล...";
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                localStorage.setItem('florenza_cny_2024_submitted', 'true');
+                
+                statusText.innerText = "บันทึกข้อมูลสำเร็จ! ขอบคุณที่ร่วมสนุกครับ";
+                submitBtn.innerText = "Submitted Successfully";
+                
+                setTimeout(() => {
+                    claimModal.style.display = 'none';
+                }, 2500);
+
+            } catch (error) {
+                console.error('Error!', error.message);
+                statusText.innerText = "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง";
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Submit Information";
+            }
+        });
+
+        function fireLuxuryConfetti() {
+            const end = Date.now() + (2 * 1000);
+            const colors = ['#d4af37', '#fcf6ba', '#aa771c', '#ffffff'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 2,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 2,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+</html>
